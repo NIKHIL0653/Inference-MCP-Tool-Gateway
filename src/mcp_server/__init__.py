@@ -1,0 +1,1 @@
+"""Standalone FastMCP server package."""
