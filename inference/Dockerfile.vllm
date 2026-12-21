@@ -1,0 +1,11 @@
+# Pinned vLLM OpenAI-compatible serving image tuned for Cloud Run L4 GPU (24 GB VRAM)
+FROM vllm/vllm-openai:v0.7.3
+
+ENV MODEL_NAME="Qwen/Qwen2.5-7B-Instruct" \
+    MAX_MODEL_LEN="4096" \
+    GPU_MEMORY_UTILIZATION="0.90" \
+    PORT="8000"
+
+EXPOSE 8000
+
+ENTRYPOINT ["sh", "-c", "python3 -m vllm.entrypoints.openai.api_server --model ${MODEL_NAME} --host 0.0.0.0 --port ${PORT} --max-model-len ${MAX_MODEL_LEN} --gpu-memory-utilization ${GPU_MEMORY_UTILIZATION} --enable-prefix-caching"]

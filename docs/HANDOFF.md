@@ -16,9 +16,19 @@
   - Added 5 read-only operational tools (`src/mcp_server/tools/ops_tools.py`) with `MetricsReader` protocol and async `DuckDBMetricsReader` (`asyncio.to_thread`, `CAST(timestamp AS VARCHAR)` to avoid `pytz` dependency).
   - Added `FastMCP` server factory & CLI entrypoint supporting `stdio` and `streamable-http` (`src/mcp_server/server.py`).
   - Added contract tests (`tests/contract/test_mcp_server.py`): discovery, schemas, happy paths, empty/seeded DuckDB, invalid args, and timeout enforcement (35 passed, 97.94% coverage).
+- **Slice 4 — Gateway API, Clients & `mock_vllm`:**
+  - Added OpenAI-compatible async clients (`src/gateway/infra/vllm_client.py`, `src/gateway/infra/fallback_client.py`) with TTFT timing, bounded `tenacity` retries, and stream cleanup.
+  - Added policy-gated Streamable HTTP `MCPToolClient` (`src/gateway/infra/mcp_client.py`) and bounded `InMemoryMetricsSink` (`src/gateway/infra/metrics_sink.py`).
+  - Added transport layer (`auth.py` constant-time bearer auth, `middleware.py` `X-Request-ID` + structured logs + exception mapping, `routes.py` `/healthz`, `/readyz`, `/v1/route/explain`, `/v1/chat/completions` JSON/SSE, `/v1/metrics/summary`) and app factory (`src/gateway/app.py`).
+  - Added GPU-free `inference/mock_vllm/app.py` with chaos toggle (`/admin/chaos`) and SSE streaming.
+  - Added integration tests (`tests/integration/test_gateway_api.py`): 44 passed, 91.26% total coverage.
+- **Slices 5–7 — Observability, GCP Deployment Configs, Benchmarks & UI:**
+  - Added `OpenTelemetry` + optional `Langfuse` helpers (`src/gateway/infra/telemetry.py`).
+  - Added `JSONLMetricsSink`, `DuckDBMetricsSink`, `BigQueryMetricsSink`, and `build_metrics_sink` (`src/gateway/infra/metrics_sink.py`), plus `BigQueryMetricsReader` in `src/mcp_server/tools/ops_tools.py` (keeping `DuckDBMetricsReader` and `mock_vllm` intact).
+  - Added hermetic Tier 1 eval gate (`benchmarks/eval_gate.py --dry-run`) and live benchmark harness (`benchmarks/run_bench.py`).
+  - Added `inference/Dockerfile.{gateway,mcp,vllm}`, `cloudbuild.yaml` targeting `project-f7dbacd9-8e41-418c-8f2` (`us-central1`, Cloud Run L4 GPU `min=0`, BigQuery, Secret Manager), `scripts/setup_gcp.ps1`, `ui/app.py`, and `docs/deployment.md`.
 
 ## Next Tasks
-1. **Slice 4 — Gateway API + Clients:** `VLLMClient`, `FallbackLLMClient` (Gemini/Groq OpenAI-compat), `MCPToolClient`, FastAPI routes + SSE + `mock_vllm` + integration tests.
-2. **Slice 5 — Observability & Metrics Ledger:** `OpenTelemetry` + `Langfuse` + `DuckDB`/`BigQuery` sink (`asyncio.to_thread`) + hermetic `eval_gate.py --dry-run`.
-3. **Slice 6 — Containers & GCP Deployment:** `Dockerfile`s, `docker-compose.yml`, `cloudbuild.yaml`.
-4. **Slice 7 — Benchmarks, Demo UI & Docs:** `benchmarks/run_bench.py`, `ui/app.py`, final docs.
+1. Upgrade GCP billing (keep $300 credit), set budget alerts, and verify Cloud Run L4 quota (`us-central1`, zonal redundancy off).
+2. Run `.\scripts\setup_gcp.ps1`, create `gateway-api-key` secret, and deploy via `gcloud builds submit --config=cloudbuild.yaml .`.
+3. Capture live benchmark JSON, demo GIF, dashboard screenshot, BigQuery screenshot, and scale-to-zero Cloud Run metric for `README.md`.

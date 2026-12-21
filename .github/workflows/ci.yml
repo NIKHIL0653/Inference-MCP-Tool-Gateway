@@ -24,13 +24,16 @@ jobs:
         run: uv sync --extra dev
 
       - name: Ruff lint
-        run: uv run ruff check src tests
+        run: uv run ruff check src tests inference benchmarks ui
 
       - name: Ruff format check
-        run: uv run ruff format --check src tests
+        run: uv run ruff format --check src tests inference benchmarks ui
 
       - name: Mypy strict type check
         run: uv run mypy
 
       - name: Pytest with coverage
         run: uv run pytest --cov=src --cov-fail-under=70 -v
+
+      - name: Hermetic eval gate
+        run: uv run python benchmarks/eval_gate.py --dry-run

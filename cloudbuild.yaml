@@ -1,0 +1,93 @@
+substitutions:
+  _REGION: us-central1
+  _REPO: infer-mcp-gateway
+  _VERTEX_MODEL: google/gemini-2.0-flash-001
+  _BQ_DATASET: infer_mcp_gateway
+  _TAG: latest
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: E2_HIGHCPU_8
+
+steps:
+  # 1. Build & push gateway API image
+  - id: build-gateway
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - inference/Dockerfile.gateway
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/gateway-api:${_TAG}
+      - .
+
+  - id: push-gateway
+    name: gcr.io/cloud-builders/docker
+    waitFor: [build-gateway]
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/gateway-api:${_TAG}
+
+  # 2. Build & push FastMCP server image
+  - id: build-mcp
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - inference/Dockerfile.mcp
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/mcp-server:${_TAG}
+      - .
+
+  - id: push-mcp
+    name: gcr.io/cloud-builders/docker
+    waitFor: [build-mcp]
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/mcp-server:${_TAG}
+
+  # 3. Deploy FastMCP server (CPU, scale-to-zero, BigQuery reader)
+  - id: deploy-mcp
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    waitFor: [push-mcp]
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - mcp-server
+      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/mcp-server:${_TAG}
+      - --region=${_REGION}
+      - --platform=managed
+      - --cpu=1
+      - --memory=512Mi
+      - --min-instances=0
+      - --max-instances=2
+      - --set-env-vars=APP_ENV=prod,USE_VERTEX_ADC=true,METRICS_BACKEND=bigquery,GCP_PROJECT_ID=${PROJECT_ID},BIGQUERY_DATASET=${_BQ_DATASET},INFERENCE_BACKEND=vllm,VLLM_MODEL=${_VERTEX_MODEL},FALLBACK_MODEL=${_VERTEX_MODEL}
+      - --set-secrets=GATEWAY_API_KEY=gateway-api-key:latest
+      - --no-allow-unauthenticated
+
+  # 4. Deploy Gateway API (CPU, scale-to-zero, Vertex AI OpenAI-compat via ADC + BigQuery)
+  - id: deploy-gateway
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    waitFor: [push-gateway, deploy-mcp]
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        MCP_URL=$(gcloud run services describe mcp-server --region=${_REGION} --format='value(status.url)')
+        VERTEX_URL="https://${_REGION}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${_REGION}/endpoints/openapi"
+        gcloud run deploy gateway-api \
+          --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/gateway-api:${_TAG} \
+          --region=${_REGION} \
+          --platform=managed \
+          --cpu=1 \
+          --memory=512Mi \
+          --min-instances=0 \
+          --max-instances=3 \
+          --set-env-vars=APP_ENV=prod,LOG_FORMAT=json,USE_VERTEX_ADC=true,INFERENCE_BACKEND=vllm,VLLM_BASE_URL=$${VERTEX_URL},VLLM_MODEL=${_VERTEX_MODEL},FALLBACK_BASE_URL=$${VERTEX_URL},FALLBACK_MODEL=${_VERTEX_MODEL},MCP_SERVER_URL=$${MCP_URL}/mcp,METRICS_BACKEND=bigquery,GCP_PROJECT_ID=${PROJECT_ID},BIGQUERY_DATASET=${_BQ_DATASET} \
+          --set-secrets=GATEWAY_API_KEY=gateway-api-key:latest \
+          --allow-unauthenticated
+
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/gateway-api:${_TAG}
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/mcp-server:${_TAG}

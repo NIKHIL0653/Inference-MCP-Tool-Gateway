@@ -55,6 +55,18 @@ def test_prod_accepts_valid_config() -> None:
     assert settings.gcp_project_id == "my-gcp-project"
 
 
+def test_prod_vertex_adc_skips_static_fallback_key() -> None:
+    settings = Settings(
+        app_env="prod",
+        gateway_api_key=SecretStr("strong-key"),
+        use_vertex_adc=True,
+        fallback_api_key=SecretStr(""),
+        metrics_backend="bigquery",
+        gcp_project_id="project-f7dbacd9-8e41-418c-8f2",
+    )
+    assert settings.use_vertex_adc is True
+
+
 def test_get_settings_is_cached() -> None:
     get_settings.cache_clear()
     first = get_settings()

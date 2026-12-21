@@ -17,6 +17,7 @@ DEFAULT_MODEL_PRICING: dict[str, ModelPricing] = {
     "Qwen/Qwen2.5-7B-Instruct": ModelPricing(input_per_1m_usd=0.05, output_per_1m_usd=0.10),
     "meta-llama/Llama-3.2-3B-Instruct": ModelPricing(input_per_1m_usd=0.03, output_per_1m_usd=0.06),
     "gemini-2.0-flash": ModelPricing(input_per_1m_usd=0.10, output_per_1m_usd=0.40),
+    "google/gemini-2.0-flash-001": ModelPricing(input_per_1m_usd=0.10, output_per_1m_usd=0.40),
     "gemini-2.5-pro": ModelPricing(input_per_1m_usd=1.25, output_per_1m_usd=5.00),
     "llama-3.3-70b-versatile": ModelPricing(input_per_1m_usd=0.59, output_per_1m_usd=0.79),
     "mock-model": ModelPricing(input_per_1m_usd=0.0, output_per_1m_usd=0.0),

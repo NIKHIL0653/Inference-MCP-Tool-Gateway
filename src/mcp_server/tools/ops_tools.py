@@ -3,7 +3,7 @@
 import asyncio
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 import duckdb
 
@@ -169,6 +169,139 @@ class DuckDBMetricsReader:
         )
 
 
+class BigQueryMetricsReader:
+    """Read-only async wrapper around GCP BigQuery inference metrics queries."""
+
+    def __init__(
+        self,
+        *,
+        project_id: str,
+        dataset: str,
+        table: str = "inference_metrics",
+        client: Any = None,  # Any: optional google.cloud.bigquery.Client
+    ) -> None:
+        self._project_id = project_id
+        self._table_ref = f"{project_id}.{dataset}.{table}"
+        self._client = client
+
+    def _get_client(self) -> Any:  # Any: optional google.cloud.bigquery.Client
+        if self._client is None:
+            from google.cloud import bigquery
+
+            self._client = bigquery.Client(project=self._project_id)
+        return self._client
+
+    async def summarize(self, *, window_minutes: int, backend: str | None) -> QueryMetricsResult:
+        return await asyncio.to_thread(self._summarize_sync, window_minutes, backend)
+
+    async def recent_errors(self, *, limit: int, error_code: str | None) -> SearchErrorsResult:
+        return await asyncio.to_thread(self._recent_errors_sync, limit, error_code)
+
+    def _summarize_sync(self, window_minutes: int, backend: str | None) -> QueryMetricsResult:
+        from google.cloud import bigquery
+
+        cutoff = datetime.now(UTC) - timedelta(minutes=window_minutes)
+        clauses = ["timestamp >= @cutoff"]
+        params = [bigquery.ScalarQueryParameter("cutoff", "TIMESTAMP", cutoff)]
+        if backend:
+            clauses.append("backend = @backend")
+            params.append(bigquery.ScalarQueryParameter("backend", "STRING", backend))
+
+        query = f"""
+            SELECT
+                COUNT(*) AS request_count,
+                COUNTIF(status = 'error') AS error_count,
+                COUNTIF(fallback_reason IS NOT NULL) AS fallback_count,
+                AVG(ttft_ms) AS avg_ttft_ms,
+                APPROX_QUANTILES(latency_ms, 100)[OFFSET(95)] AS p95_latency_ms,
+                COALESCE(SUM(estimated_cost_usd), 0.0) AS total_cost_usd,
+                COALESCE(SUM(savings_usd), 0.0) AS total_savings_usd
+            FROM `{self._table_ref}`
+            WHERE {" AND ".join(clauses)}
+        """
+        job_config = bigquery.QueryJobConfig(query_parameters=params)
+        rows = list(self._get_client().query(query, job_config=job_config).result())
+        if not rows or int(rows[0]["request_count"]) == 0:
+            return QueryMetricsResult(
+                window_minutes=window_minutes,
+                backend_filter=backend,
+                request_count=0,
+                error_count=0,
+                fallback_count=0,
+                avg_ttft_ms=None,
+                p95_latency_ms=None,
+                total_cost_usd=0.0,
+                total_savings_usd=0.0,
+                source="bigquery",
+            )
+
+        r = rows[0]
+        return QueryMetricsResult(
+            window_minutes=window_minutes,
+            backend_filter=backend,
+            request_count=int(r["request_count"]),
+            error_count=int(r["error_count"]),
+            fallback_count=int(r["fallback_count"]),
+            avg_ttft_ms=round(float(r["avg_ttft_ms"]), 2) if r["avg_ttft_ms"] is not None else None,
+            p95_latency_ms=round(float(r["p95_latency_ms"]), 2)
+            if r["p95_latency_ms"] is not None
+            else None,
+            total_cost_usd=round(float(r["total_cost_usd"]), 8),
+            total_savings_usd=round(float(r["total_savings_usd"]), 8),
+            source="bigquery",
+        )
+
+    def _recent_errors_sync(self, limit: int, error_code: str | None) -> SearchErrorsResult:
+        from google.cloud import bigquery
+
+        clauses = ["status = 'error'"]
+        params = [bigquery.ScalarQueryParameter("limit", "INT64", limit)]
+        if error_code:
+            clauses.append("error_code = @error_code")
+            params.append(bigquery.ScalarQueryParameter("error_code", "STRING", error_code))
+
+        query = f"""
+            SELECT request_id, timestamp, backend, model, error_code, fallback_reason, latency_ms
+            FROM `{self._table_ref}`
+            WHERE {" AND ".join(clauses)}
+            ORDER BY timestamp DESC
+            LIMIT @limit
+        """
+        job_config = bigquery.QueryJobConfig(query_parameters=params)
+        rows = list(self._get_client().query(query, job_config=job_config).result())
+        records = [
+            ErrorRecord(
+                request_id=str(r["request_id"]),
+                timestamp=r["timestamp"]
+                if isinstance(r["timestamp"], datetime)
+                else datetime.fromisoformat(str(r["timestamp"])),
+                backend=str(r["backend"]),
+                model=str(r["model"]),
+                error_code=str(r["error_code"]) if r["error_code"] is not None else None,
+                fallback_reason=str(r["fallback_reason"])
+                if r["fallback_reason"] is not None
+                else None,
+                latency_ms=round(float(r["latency_ms"]), 2),
+            )
+            for r in rows
+        ]
+        return SearchErrorsResult(
+            count=len(records),
+            error_code_filter=error_code,
+            errors=records,
+            source="bigquery",
+        )
+
+
+def _default_metrics_reader(settings: Settings) -> MetricsReader:
+    if settings.metrics_backend == "bigquery" and settings.gcp_project_id:
+        return BigQueryMetricsReader(
+            project_id=settings.gcp_project_id,
+            dataset=settings.bigquery_dataset,
+        )
+    return DuckDBMetricsReader(settings.duckdb_path)
+
+
 class OpsToolService:
     """Business logic behind all read-only operational MCP tools."""
 
@@ -180,9 +313,7 @@ class OpsToolService:
         cost_calculator: CostCalculator | None = None,
     ) -> None:
         self._settings = settings
-        self._metrics_reader: MetricsReader = metrics_reader or DuckDBMetricsReader(
-            settings.duckdb_path
-        )
+        self._metrics_reader: MetricsReader = metrics_reader or _default_metrics_reader(settings)
         self._cost_calculator = cost_calculator or CostCalculator(
             baseline_model=settings.fallback_model
         )

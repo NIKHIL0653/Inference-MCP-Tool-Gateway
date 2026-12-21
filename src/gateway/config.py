@@ -72,6 +72,7 @@ class Settings(BaseSettings):
     mcp_allowed_tools: str = ",".join(DEFAULT_MCP_ALLOWED_TOOLS)
 
     # Metrics & observability
+    use_vertex_adc: bool = False
     metrics_backend: MetricsBackend = "duckdb"
     duckdb_path: str = "data/metrics.duckdb"
     gcp_project_id: str = ""
@@ -103,8 +104,8 @@ class Settings(BaseSettings):
                 raise ValueError("GATEWAY_API_KEY must be set to a non-default value in prod")
             if self.metrics_backend == "bigquery" and not self.gcp_project_id:
                 raise ValueError("GCP_PROJECT_ID is required when METRICS_BACKEND=bigquery in prod")
-            if not self.fallback_api_key.get_secret_value():
-                raise ValueError("FALLBACK_API_KEY is required in prod")
+            if not self.use_vertex_adc and not self.fallback_api_key.get_secret_value():
+                raise ValueError("FALLBACK_API_KEY is required in prod unless USE_VERTEX_ADC=true")
         return self
 
 

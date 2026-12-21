@@ -34,6 +34,7 @@ dev = [
 ]
 gcp = [
     "google-cloud-bigquery>=3.27,<4.0",
+    "google-auth>=2.35,<3.0",
 ]
 ui = [
     "streamlit>=1.40,<2.0",
@@ -71,6 +72,7 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--strict-markers -ra"
 
 [tool.coverage.run]
