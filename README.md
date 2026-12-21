@@ -6,7 +6,7 @@ Enterprise Adaptive Inference & MCP Tool Gateway on GCP.
 - Standalone `FastMCP` server exposing read-only operational tools over Streamable HTTP and `stdio`.
 - Structured JSON logging (`structlog`), `OpenTelemetry`, `Langfuse`, and `DuckDB` / `BigQuery` metrics ledger.
 
-> **Status:** Slices 1–2 (scaffold, config, pure domain layer, unit tests) complete.
+> **Status:** Slices 1–3 (scaffold, config, domain layer, standalone FastMCP server + contract tests) complete.
 
 ## Local Setup
 ```powershell
