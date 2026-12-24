@@ -1,0 +1,177 @@
+{
+  "base_url": "http://localhost:8000",
+  "concurrency": 5,
+  "total_requests": 20,
+  "succeeded": 0,
+  "failed": 20,
+  "error_rate_pct": 100.0,
+  "ttft_p50_ms": 0.0,
+  "ttft_p95_ms": 0.0,
+  "latency_p50_ms": 0.0,
+  "latency_p95_ms": 0.0,
+  "avg_latency_ms": 0.0,
+  "throughput_tok_per_s": 0.0,
+  "wall_time_s": 9.41,
+  "raw": [
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2561.6,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2315.4,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2314.39,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2312.52,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2313.01,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2277.8,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2277.01,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2298.53,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2298.44,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2290.09,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2268.23,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2276.42,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2286.66,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2281.35,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2278.19,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2262.86,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2289.72,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2268.6,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2267.37,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    },
+    {
+      "ok": false,
+      "ttft_ms": 0.0,
+      "latency_ms": 2266.25,
+      "completion_tokens": 0,
+      "status_code": 0,
+      "error": "All connection attempts failed"
+    }
+  ]
+}

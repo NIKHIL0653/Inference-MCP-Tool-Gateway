@@ -54,5 +54,6 @@ uv run --extra ui streamlit run ui/app.py
 4. **BigQuery proof:** Screenshot rows in `project-f7dbacd9-8e41-418c-8f2.infer_mcp_gateway.inference_metrics`.
 5. **Teardown (optional):**
    ```powershell
-   gcloud run services delete mcp-server gateway-api --region=us-central1
+   gcloud run services delete mcp-server --region=us-central1 --quiet
+   gcloud run services delete gateway-api --region=us-central1 --quiet
    ```

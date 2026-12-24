@@ -1,0 +1,177 @@
+{
+  "base_url": "https://gateway-api-5ntvoxpjdq-uc.a.run.app",
+  "concurrency": 5,
+  "total_requests": 20,
+  "succeeded": 20,
+  "failed": 0,
+  "error_rate_pct": 0.0,
+  "ttft_p50_ms": 521.54,
+  "ttft_p95_ms": 2326.5,
+  "latency_p50_ms": 521.54,
+  "latency_p95_ms": 2326.5,
+  "avg_latency_ms": 998.7,
+  "throughput_tok_per_s": 4.55,
+  "wall_time_s": 4.4,
+  "raw": [
+    {
+      "ok": true,
+      "ttft_ms": 2326.5,
+      "latency_ms": 2326.5,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 2519.88,
+      "latency_ms": 2519.88,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 2249.42,
+      "latency_ms": 2249.42,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 2238.6,
+      "latency_ms": 2238.6,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 2259.55,
+      "latency_ms": 2259.55,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 406.54,
+      "latency_ms": 406.54,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 521.54,
+      "latency_ms": 521.54,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 751.99,
+      "latency_ms": 751.99,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 510.59,
+      "latency_ms": 510.59,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 779.5,
+      "latency_ms": 779.5,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 473.4,
+      "latency_ms": 473.4,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 461.69,
+      "latency_ms": 461.69,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 489.4,
+      "latency_ms": 489.4,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 472.9,
+      "latency_ms": 472.9,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 455.36,
+      "latency_ms": 455.36,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 487.98,
+      "latency_ms": 487.98,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 499.49,
+      "latency_ms": 499.49,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 814.26,
+      "latency_ms": 814.26,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 490.16,
+      "latency_ms": 490.16,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    },
+    {
+      "ok": true,
+      "ttft_ms": 765.32,
+      "latency_ms": 765.32,
+      "completion_tokens": 1,
+      "status_code": 200,
+      "error": null
+    }
+  ]
+}

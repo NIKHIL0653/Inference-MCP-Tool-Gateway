@@ -1,7 +1,8 @@
 substitutions:
   _REGION: us-central1
   _REPO: infer-mcp-gateway
-  _VERTEX_MODEL: google/gemini-2.0-flash-001
+  _PRIMARY_MODEL: google/gemini-3.5-flash-lite
+  _FALLBACK_MODEL: google/gemini-3.8-flash
   _BQ_DATASET: infer_mcp_gateway
   _TAG: latest
 
@@ -62,7 +63,7 @@ steps:
       - --memory=512Mi
       - --min-instances=0
       - --max-instances=2
-      - --set-env-vars=APP_ENV=prod,USE_VERTEX_ADC=true,METRICS_BACKEND=bigquery,GCP_PROJECT_ID=${PROJECT_ID},BIGQUERY_DATASET=${_BQ_DATASET},INFERENCE_BACKEND=vllm,VLLM_MODEL=${_VERTEX_MODEL},FALLBACK_MODEL=${_VERTEX_MODEL}
+      - --set-env-vars=APP_ENV=prod,USE_VERTEX_ADC=true,METRICS_BACKEND=bigquery,GCP_PROJECT_ID=${PROJECT_ID},BIGQUERY_DATASET=${_BQ_DATASET},INFERENCE_BACKEND=vllm,VLLM_MODEL=${_PRIMARY_MODEL},FALLBACK_MODEL=${_FALLBACK_MODEL}
       - --set-secrets=GATEWAY_API_KEY=gateway-api-key:latest
       - --no-allow-unauthenticated
 
@@ -75,7 +76,7 @@ steps:
       - -c
       - |
         MCP_URL=$(gcloud run services describe mcp-server --region=${_REGION} --format='value(status.url)')
-        VERTEX_URL="https://${_REGION}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${_REGION}/endpoints/openapi"
+        VERTEX_URL="https://aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/global/endpoints/openapi"
         gcloud run deploy gateway-api \
           --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/gateway-api:${_TAG} \
           --region=${_REGION} \
@@ -84,7 +85,7 @@ steps:
           --memory=512Mi \
           --min-instances=0 \
           --max-instances=3 \
-          --set-env-vars=APP_ENV=prod,LOG_FORMAT=json,USE_VERTEX_ADC=true,INFERENCE_BACKEND=vllm,VLLM_BASE_URL=$${VERTEX_URL},VLLM_MODEL=${_VERTEX_MODEL},FALLBACK_BASE_URL=$${VERTEX_URL},FALLBACK_MODEL=${_VERTEX_MODEL},MCP_SERVER_URL=$${MCP_URL}/mcp,METRICS_BACKEND=bigquery,GCP_PROJECT_ID=${PROJECT_ID},BIGQUERY_DATASET=${_BQ_DATASET} \
+          --set-env-vars=APP_ENV=prod,LOG_FORMAT=json,USE_VERTEX_ADC=true,INFERENCE_BACKEND=vllm,VLLM_BASE_URL=$${VERTEX_URL},VLLM_MODEL=${_PRIMARY_MODEL},FALLBACK_BASE_URL=$${VERTEX_URL},FALLBACK_MODEL=${_FALLBACK_MODEL},MCP_SERVER_URL=$${MCP_URL}/mcp,METRICS_BACKEND=bigquery,GCP_PROJECT_ID=${PROJECT_ID},BIGQUERY_DATASET=${_BQ_DATASET} \
           --set-secrets=GATEWAY_API_KEY=gateway-api-key:latest \
           --allow-unauthenticated
 

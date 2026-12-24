@@ -1,0 +1,79 @@
+# Local GPU-free parity stack: mock_vllm + mcp-server + gateway-api + Streamlit UI.
+# Usage: docker compose -f inference/docker-compose.yml up --build
+
+services:
+  mock-vllm:
+    build:
+      context: ..
+      dockerfile: inference/Dockerfile.gateway
+    command: ["uvicorn", "inference.mock_vllm.app:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      MOCK_VLLM_FAIL: "false"
+      MOCK_VLLM_TTFT_MS: "25"
+      MOCK_VLLM_MODEL: "Qwen/Qwen2.5-7B-Instruct"
+    ports:
+      - "8001:8001"
+    volumes:
+      - ../inference:/app/inference:ro
+
+  mcp-server:
+    build:
+      context: ..
+      dockerfile: inference/Dockerfile.mcp
+    environment:
+      APP_ENV: "local"
+      LOG_FORMAT: "json"
+      METRICS_BACKEND: "duckdb"
+      DUCKDB_PATH: "/data/metrics.duckdb"
+      INFERENCE_BACKEND: "mock"
+      PORT: "8002"
+    ports:
+      - "8002:8002"
+    volumes:
+      - gateway-data:/data
+
+  gateway-api:
+    build:
+      context: ..
+      dockerfile: inference/Dockerfile.gateway
+    environment:
+      APP_ENV: "local"
+      LOG_FORMAT: "json"
+      GATEWAY_API_KEY: "dev-local-key"
+      USE_VERTEX_ADC: "false"
+      INFERENCE_BACKEND: "vllm"
+      VLLM_BASE_URL: "http://mock-vllm:8001/v1"
+      VLLM_MODEL: "Qwen/Qwen2.5-7B-Instruct"
+      FALLBACK_BASE_URL: "http://mock-vllm:8001/v1"
+      FALLBACK_MODEL: "gemini-2.0-flash"
+      MCP_SERVER_URL: "http://mcp-server:8002/mcp"
+      METRICS_BACKEND: "duckdb"
+      DUCKDB_PATH: "/data/metrics.duckdb"
+      PORT: "8000"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mock-vllm
+      - mcp-server
+    volumes:
+      - gateway-data:/data
+
+  ui:
+    build:
+      context: ..
+      dockerfile: inference/Dockerfile.gateway
+    command:
+      [
+        "sh",
+        "-c",
+        "pip install --no-cache-dir streamlit altair pandas && streamlit run /app/ui/app.py --server.port 8501 --server.address 0.0.0.0",
+      ]
+    ports:
+      - "8501:8501"
+    depends_on:
+      - gateway-api
+    volumes:
+      - ../ui:/app/ui:ro
+
+volumes:
+  gateway-data:

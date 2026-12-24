@@ -60,11 +60,19 @@ async def _run_single(
                     False, 0.0, latency, 0, resp.status_code, f"HTTP {resp.status_code}"
                 )
 
+            current_event = "message"
+            stream_error: str | None = None
             async for line in resp.aiter_lines():
+                if line.startswith("event:"):
+                    current_event = line.removeprefix("event:").strip()
+                    continue
                 if not line.startswith("data:"):
                     continue
                 data = line.removeprefix("data:").strip()
                 if data == "[DONE]":
+                    break
+                if current_event == "error":
+                    stream_error = data
                     break
                 try:
                     parsed = json.loads(data)
@@ -76,6 +84,10 @@ async def _run_single(
                 completion_chars += len(delta)
 
         latency = round((time.perf_counter() - start) * 1000, 2)
+        if stream_error is not None:
+            return RequestResult(False, 0.0, latency, 0, 200, f"stream error: {stream_error}")
+        if completion_chars == 0:
+            return RequestResult(False, 0.0, latency, 0, 200, "empty SSE response")
         return RequestResult(
             ok=True,
             ttft_ms=ttft_ms if ttft_ms is not None else latency,
